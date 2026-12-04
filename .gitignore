@@ -1,0 +1,20 @@
+# Simulación (iverilog / gtkwave)
+*.vcd
+*.fst
+*.vvp
+a.out
+*.gtkw.bak
+
+# Verilator
+obj_dir/
+
+# cocotb / Python
+sim_build/
+results.xml
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+*.log
