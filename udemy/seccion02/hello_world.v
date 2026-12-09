@@ -6,4 +6,9 @@ initial begin
     $display("\n\t Hello world! \n");
 end
 
+// Displas 2
+initial begin
+    #10 $display($time);
+end
+
 endmodule
