@@ -26,7 +26,6 @@ initial begin
 
     for (i = 0; i < 1024; i = i + 1) begin
         {op, a, b} = i;
-        #1;
 
         case (op)
             //ADD
@@ -56,6 +55,8 @@ initial begin
         endcase
         
         esp_zero = (esp_y == {WIDTH{1'b0}});
+
+        #1;
 
         if (y !== esp_y || cout !== esp_cout|| zero !== esp_zero) begin
             errores = errores + 1;
