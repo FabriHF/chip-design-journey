@@ -1,22 +1,22 @@
-# Semana 1: lógica combinacional
+# Week 1: Combinational logic
 
-Cada módulo tiene su carpeta con todo lo suyo: `rtl/`, `tb/`, `fpga/` (si se probó en placa), `Makefile` y `README.md`.
+Each module has its own folder with everything it needs: `rtl/`, `tb/`, `fpga/` (if tested on the board), `Makefile`, and `README.md`.
 
-| Módulo | Qué es | Simulación | FPGA |
-|--------|--------|------------|------|
-| [`mux2`](mux2/) | Mux 2→1 (hello world) | PASS | — |
-| [`mux4`](mux4/) | Mux 4→1 parametrizable | PASS | pendiente |
-| [`decoder2to4`](decoder2to4/README.md) | Decoder 2→4 con enable | PASS (8/8) | ✅ 8/8 |
-| [`alu`](alu/) | ALU 4 bits: ADD, SUB, AND, OR + cout, zero | PASS (1024/1024) | pendiente |
+| Module | Description | Simulation | FPGA |
+|--------|-------------|------------|------|
+| [`mux2`](mux2/) | 2:1 mux (hello world) | PASS | — |
+| [`mux4`](mux4/) | Parameterized 4:1 mux | PASS | pending |
+| [`decoder2to4`](decoder2to4/README.md) | 2-to-4 decoder with enable | PASS (8/8) | ✅ 8/8 |
+| [`alu`](alu/) | 4-bit ALU: ADD, SUB, AND, OR + carry-out, zero flag | PASS (1024/1024) | pending |
 
-## Cómo simular un módulo
+## How to simulate a module
 
 ```bash
-cd semana01/<modulo>
-make sim     # compila y corre el testbench
-make waves   # abre GTKWave
+cd semana01/<module>
+make sim     # compile and run the testbench
+make waves   # open GTKWave
 make lint    # Verilator + Verible
-make clean   # borra build/
+make clean   # delete build/
 ```
 
-Las reglas comunes están en [`../scripts/sim.mk`](../scripts/sim.mk); cada `Makefile` solo define `TOP`.
+Shared rules live in [`../scripts/sim.mk`](../scripts/sim.mk); each `Makefile` only defines `TOP`.

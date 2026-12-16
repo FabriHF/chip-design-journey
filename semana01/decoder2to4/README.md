@@ -1,28 +1,27 @@
 # decoder2to4
 
-Decoder 2 a 4 con enable: diseño RTL, verificación en simulación y validación en FPGA (Basys 3).
+2-to-4 decoder with enable: RTL design, simulation-based verification, and FPGA validation (Basys 3).
 
 ```
 decoder2to4/
-├── rtl/decoder2to4.v        diseño (DUT)
-├── tb/tb_decoder2to4.v      testbench autoverificable
-├── fpga/top_decoder.v       wrapper para la placa
-├── fpga/basys3_decoder.xdc  constraints (pines)
+├── rtl/decoder2to4.v        design (DUT)
+├── tb/tb_decoder2to4.v      self-checking testbench
+├── fpga/top_decoder.v       board wrapper
+├── fpga/basys3_decoder.xdc  constraints (pins)
 └── Makefile                 make sim / waves / lint
 ```
 
-# Parte 1: RTL y simulación
+# Part 1: RTL and simulation
 
+## Interface
 
-## Interfaz
+| Port | Direction | Width | Description |
+|------|-----------|-------|-------------|
+| `en` | input     | 1     | Enable. When `en = 0`, all outputs are 0. |
+| `a`  | input     | 2     | Select: which output is driven high. |
+| `y`  | output    | 4     | One-hot output: exactly one bit is 1 when `en = 1`. |
 
-| Puerto | Dirección | Ancho | Descripción |
-|--------|-----------|-------|-------------|
-| `en`   | input     | 1     | Enable. Con `en = 0` todas las salidas quedan en 0. |
-| `a`    | input     | 2     | Selección: qué salida se activa. |
-| `y`    | output    | 4     | Salida one-hot: un solo bit en 1 cuando `en = 1`. |
-
-## Comportamiento
+## Behavior
 
 | en | a  | y      |
 |----|----|--------|
@@ -32,99 +31,99 @@ decoder2to4/
 | 1  | 10 | `0100` |
 | 1  | 11 | `1000` |
 
-Implementación (`rtl/decoder2to4.v`): un `always @(*)` con valor por defecto `y = 4'b0000` (evita latches) y un `case (a)` dentro de `if (en)`.
+Implementation (`rtl/decoder2to4.v`): an `always @(*)` block with a default assignment `y = 4'b0000` (prevents latches) and a `case (a)` inside `if (en)`.
 
-## Plan de verificación
+## Verification plan
 
-| Qué se verifica | Cómo |
-|-----------------|------|
-| Las 8 combinaciones de entrada (2³) | Barrido exhaustivo: `for i = 0..7`, `{en, a} = i` |
-| Salida correcta en cada caso | Modelo de referencia independiente: `esperado = en ? (4'b0001 << a) : 4'b0000` |
-| Sin `x`/`z` en la salida | Comparación con `!==` (4 estados) |
-| Veredicto automático | Contador de errores → imprime `PASS` o `FAIL: N errores` |
+| What is verified | How |
+|------------------|-----|
+| All 8 input combinations (2³) | Exhaustive sweep: `for i = 0..7`, `{en, a} = i` |
+| Correct output for every case | Independent reference model: `expected = en ? (4'b0001 << a) : 4'b0000` |
+| No `x`/`z` on the output | 4-state comparison with `!==` |
+| Automatic verdict | Error counter → prints `PASS` or `FAIL: N errores` |
 
-El modelo usa un desplazamiento (`<<`) en vez de un `case`, así que no copia la estructura del DUT. Si el DUT tuviera un error de lógica, el modelo no lo repetiría.
+The reference model uses a shift (`<<`) instead of a `case`, so it does not mirror the DUT's structure. A logic bug in the DUT would not be replicated by the model.
 
-## Cómo correrlo
+## How to run
 
 ```bash
 cd semana01/decoder2to4
-make sim      # compila con iverilog y ejecuta con vvp
-make waves    # abre las formas de onda en GTKWave
+make sim      # compile with iverilog and run with vvp
+make waves    # open waveforms in GTKWave
 make lint     # Verilator + Verible
 ```
 
-## Resultado
+## Results
 
-- Simulación: **PASS**, 8/8 combinaciones (iverilog 12).
-- Cobertura: 100% del espacio de entradas por barrido exhaustivo. Todavía no hay reporte de code coverage; se agregará en Fase 2.
+- Simulation: **PASS**, 8/8 combinations (Icarus Verilog 12).
+- Coverage: 100% of the input space via exhaustive sweep. No code coverage report yet (planned for Phase 2).
 
-# Parte 2: Validación en FPGA (Basys 3)
+# Part 2: FPGA validation (Basys 3)
 
-Se usa el mismo `rtl/decoder2to4.v` que pasó la simulación, sin modificarlo. Solo se agrega un wrapper que lo conecta a los switches y LEDs.
+The same `rtl/decoder2to4.v` that passed simulation is used unchanged. Only a wrapper is added to connect it to the board's switches and LEDs.
 
-## Hardware y herramientas
+## Hardware and tools
 
-- Placa: Digilent Basys 3 (Artix-7 `xc7a35tcpg236-1`)
-- Herramienta: Vivado 2026.1 (Ubuntu)
-- Programación: JTAG por USB (jumper JP1 en JTAG)
+- Board: Digilent Basys 3 (Artix-7 `xc7a35tcpg236-1`)
+- Tool: Vivado 2026.1 (Ubuntu)
+- Programming: JTAG over USB (jumper JP1 set to JTAG)
 
-## Archivos
+## Files
 
-| Archivo | Qué es |
-|---------|--------|
-| `fpga/top_decoder.v` | Wrapper (módulo top): instancia `decoder2to4` y conecta sus puertos a `sw` y `led`. No tiene lógica propia. |
-| `fpga/basys3_decoder.xdc` | Constraints: asigna cada puerto del top a su pin físico (LVCMOS33). Se tomó de [`boards/Basys-3-Master.xdc`](../../boards/Basys-3-Master.xdc). |
+| File | Description |
+|------|-------------|
+| `fpga/top_decoder.v` | Top-level wrapper: instantiates `decoder2to4` and connects its ports to `sw` and `led`. No logic of its own. |
+| `fpga/basys3_decoder.xdc` | Constraints: maps each top-level port to its physical pin (LVCMOS33). Taken from [`boards/Basys-3-Master.xdc`](../../boards/Basys-3-Master.xdc). |
 
-El proyecto de Vivado se crea fuera del repo (`~/vivado_projects/`), porque todo lo que genera (`.xpr`, `.runs`, `.dcp`, `.bit`) se puede regenerar desde estos archivos.
+The Vivado project is created outside the repo (`~/vivado_projects/`), since everything it generates (`.xpr`, `.runs`, `.dcp`, `.bit`) can be rebuilt from these files.
 
-## Mapeo de pines
+## Pin mapping
 
-| Señal del DUT | Puerto del top | Componente en la placa | Pin |
-|---------------|----------------|------------------------|-----|
-| `a[0]`        | `sw[0]`        | SW0                    | V17 |
-| `a[1]`        | `sw[1]`        | SW1                    | V16 |
-| `en`          | `sw[2]`        | SW2                    | W16 |
-| `y[0]`        | `led[0]`       | LD0                    | U16 |
-| `y[1]`        | `led[1]`       | LD1                    | E19 |
-| `y[2]`        | `led[2]`       | LD2                    | U19 |
-| `y[3]`        | `led[3]`       | LD3                    | V19 |
+| DUT signal | Top port | Board component | Pin |
+|------------|----------|-----------------|-----|
+| `a[0]`     | `sw[0]`  | SW0             | V17 |
+| `a[1]`     | `sw[1]`  | SW1             | V16 |
+| `en`       | `sw[2]`  | SW2             | W16 |
+| `y[0]`     | `led[0]` | LD0             | U16 |
+| `y[1]`     | `led[1]` | LD1             | E19 |
+| `y[2]`     | `led[2]` | LD2             | U19 |
+| `y[3]`     | `led[3]` | LD3             | V19 |
 
-Switch arriba = 1. SW0 y LD0 son los de más a la derecha.
+Switch up = 1. SW0 and LD0 are the rightmost ones.
 
-## Resultados de síntesis
+## Synthesis results
 
-- 11 celdas: 3 `IBUF` + 4 `LUT3` + 4 `OBUF` (una LUT3 por LED, cada una con entradas `en`, `a[1]`, `a[0]`).
-- Sin errores ni critical warnings.
+- 11 cells: 3 `IBUF` + 4 `LUT3` + 4 `OBUF` (one LUT3 per LED, each with inputs `en`, `a[1]`, `a[0]`).
+- No errors or critical warnings.
 
-## Resultados de prueba en placa
+## On-board test results
 
-| SW2 (en) | SW1 (a[1]) | SW0 (a[0]) | Esperado (LD3..LD0) | Observado | ✓ |
-|:--------:|:----------:|:----------:|:-------------------:|:---------:|:-:|
-| 0 | 0 | 0 | `0000` (ninguno) | `0000` | ✅ |
-| 0 | 0 | 1 | `0000` (ninguno) | `0000` | ✅ |
-| 0 | 1 | 0 | `0000` (ninguno) | `0000` | ✅ |
-| 0 | 1 | 1 | `0000` (ninguno) | `0000` | ✅ |
-| 1 | 0 | 0 | `0001` (LD0)     | `0001` | ✅ |
-| 1 | 0 | 1 | `0010` (LD1)     | `0010` | ✅ |
-| 1 | 1 | 0 | `0100` (LD2)     | `0100` | ✅ |
-| 1 | 1 | 1 | `1000` (LD3)     | `1000` | ✅ |
+| SW2 (en) | SW1 (a[1]) | SW0 (a[0]) | Expected (LD3..LD0) | Observed | ✓ |
+|:--------:|:----------:|:----------:|:-------------------:|:--------:|:-:|
+| 0 | 0 | 0 | `0000` (none) | `0000` | ✅ |
+| 0 | 0 | 1 | `0000` (none) | `0000` | ✅ |
+| 0 | 1 | 0 | `0000` (none) | `0000` | ✅ |
+| 0 | 1 | 1 | `0000` (none) | `0000` | ✅ |
+| 1 | 0 | 0 | `0001` (LD0)  | `0001` | ✅ |
+| 1 | 0 | 1 | `0010` (LD1)  | `0010` | ✅ |
+| 1 | 1 | 0 | `0100` (LD2)  | `0100` | ✅ |
+| 1 | 1 | 1 | `1000` (LD3)  | `1000` | ✅ |
 
-**Resultado: 8/8 PASS.** El hardware coincide con la simulación.
+**Result: 8/8 PASS.** Hardware matches simulation.
 
-## Problema encontrado durante la prueba
+## Issue found during testing
 
-- **Síntoma:** después de programar, ningún LED respondía y la Tcl Console mostraba `ERROR: [Labtoolstcl 44-513] HW Target shutdown`.
-- **Causa:** el cable micro-USB se movió, la placa perdió energía un instante y el FPGA (configuración en SRAM, volátil) se borró. El LED DONE estaba apagado.
-- **Solución:** reconectar, reprogramar y confirmar DONE encendido. Después de eso, todas las pruebas pasaron.
+- **Symptom:** after programming, no LED responded and the Tcl Console showed `ERROR: [Labtoolstcl 44-513] HW Target shutdown`.
+- **Root cause:** the micro-USB cable moved, the board briefly lost power, and the FPGA (volatile SRAM configuration) was cleared. The DONE LED was off.
+- **Fix:** reconnect, reprogram, and confirm DONE is on. After that, all tests passed.
 
-## Cómo reproducirlo
+## How to reproduce
 
-1. Vivado → *Create Project* → RTL Project → agregar `rtl/decoder2to4.v` y `fpga/top_decoder.v` (sin "Copy sources") → agregar `fpga/basys3_decoder.xdc` → placa **Basys3**.
-2. *Generate Bitstream* (corre síntesis e implementación).
+1. Vivado → *Create Project* → RTL Project → add `rtl/decoder2to4.v` and `fpga/top_decoder.v` (uncheck "Copy sources") → add `fpga/basys3_decoder.xdc` → board **Basys3**.
+2. *Generate Bitstream* (runs synthesis and implementation).
 3. *Open Hardware Manager* → *Open Target* → *Auto Connect* → *Program Device*.
-4. Probar las 8 combinaciones de la tabla.
+4. Test the 8 combinations in the table above.
 
-## Evidencia
+## Evidence
 
-<!-- Foto o GIF en fpga/img/ (menos de 5 MB). El video se arrastra aquí editando este archivo en la web de GitHub. -->
+<!-- Photo or GIF in fpga/img/ (under 5 MB). For a video, edit this file on the GitHub website and drag it here. -->
