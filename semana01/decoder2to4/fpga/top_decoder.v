@@ -1,4 +1,5 @@
- module top_decoder (
+module top_decoder (
+
     input wire  [2:0] sw,
     output wire  [3:0] led
 
@@ -11,4 +12,4 @@
     .y (led[3:0])
 
  );
- endmodule
+endmodule
