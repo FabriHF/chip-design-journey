@@ -21,7 +21,7 @@ alu #(.WIDTH(WIDTH)) dut(
 );
 
 initial begin
-    $dumpfile("alu.vcd");
+    $dumpfile("tb_alu.vcd");
     $dumpvars(0, tb_alu);
 
     for (i = 0; i < 1024; i = i + 1) begin

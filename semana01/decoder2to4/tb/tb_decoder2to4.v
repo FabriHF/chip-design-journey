@@ -14,7 +14,7 @@ decoder2to4 dut(
 );
 
 initial begin
-    $dumpfile("decoder.vcd");
+    $dumpfile("tb_decoder2to4.vcd");
     $dumpvars(0, tb_decoder2to4);
 
     for (i = 0; i < 8; i = i + 1) begin

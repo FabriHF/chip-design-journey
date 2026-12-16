@@ -16,7 +16,7 @@ mux4 #(.WIDTH(4)) dut(
 );
 
 initial begin
-    $dumpfile("mux4.vcd");
+    $dumpfile("tb_mux4.vcd");
     $dumpvars(0, tb_mux4);
 
     // TODO: dale a d0..d3 cuatro valores DISTINTOS
