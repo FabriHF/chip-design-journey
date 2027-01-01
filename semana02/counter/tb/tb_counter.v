@@ -13,7 +13,7 @@ module tb_counter;
         .clk(clk), .en(en), .rst(rst), .count(count)
     );
 
-    // ---- CLock
+    // ---- Clock
     always #5 clk = ~clk;
 
     task tick;
@@ -25,7 +25,7 @@ module tb_counter;
         end
     endtask
 
-    // ---- Check copares count vs expected
+    // ---- Check compares count vs expected
     task check;
         begin
             if (count !== expected) begin
